@@ -1,0 +1,6 @@
+{
+  "name": "Solar Farm GPU Instancing Benchmark",
+  "description": "A high-performance 3D visualization and benchmarking tool demonstrating GPU Instancing for large-scale solar power plants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
