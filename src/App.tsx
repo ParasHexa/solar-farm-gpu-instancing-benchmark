@@ -29,17 +29,19 @@ export default function App() {
   // 1. Simulation Config State
   const [config, setConfig] = useState<SimulationConfig>({
     mode: "instanced",
-    panelCount: 4000,
-    rows: 40,
-    cols: 100,
+    panelCount: 14442,
+    rows: 87,
+    cols: 166,
     spacingX: 3,
-    spacingZ: 5.7,
+    spacingZ: 8,
     tiltAngle: 25,
     autoTrack: true,
     timeOfDay: 12.0, // Mid-day
     panelColor: "#0a192f", // Slate Navy
-    anomalyRatio: 0.03, // 3% anomalies (broken trackers)
+    anomalyRatio: 0.0, // 3% anomalies (broken trackers)
     selectedPreset: "cinematic",
+    areaWidth: 500,
+    areaLength: 500,
   });
 
   // Active view: visualizer vs. static analytics
@@ -166,63 +168,41 @@ export default function App() {
     };
   }, [config]);
 
-  // Handle panel count adjustments with appropriate grids
-  const handlePanelCountChange = (count: number) => {
-    // Generate logical aspect ratio grids for layout (e.g. 1:2 or 1:3 rows to columns ratio)
-    const cols = Math.ceil(Math.sqrt(count * 2.5));
-    const rows = Math.ceil(count / cols);
-    setConfig((prev) => ({
-      ...prev,
-      panelCount: count,
-      rows,
-      cols,
-    }));
+  // Helper to update area or spacing and recalculate grid dimensions
+  const updateGridConfig = (newParams: Partial<SimulationConfig>) => {
+    setConfig((prev) => {
+      const merged = { ...prev, ...newParams };
+      // Prevent division by zero or negative spacing
+      const spacingX = Math.max(0.5, merged.spacingX || 0.5);
+      const spacingZ = Math.max(0.5, merged.spacingZ || 0.5);
+
+      const cols = Math.max(1, Math.floor(merged.areaWidth / spacingX));
+      const rows = Math.max(1, Math.floor(merged.areaLength / spacingZ));
+      const panelCount = cols * rows;
+
+      return {
+        ...merged,
+        cols,
+        rows,
+        panelCount,
+      };
+    });
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans select-none antialiased">
+    <div className="min-h-screen bg-slate-600 text-slate-100 flex flex-col font-sans select-none antialiased">
       {/* HEADER SECTION */}
-      <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 z-10 shrink-0">
+      <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md px-6 py-4 flex justify-between items-center z-10 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="bg-gradient-to-tr from-amber-500 to-amber-300 p-2.5 rounded-xl shadow-lg shadow-amber-500/10">
-            <Zap className="h-6 w-6 text-slate-950 stroke-[2.5]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-slate-100">
-                Adani Solar-Farm Emulator
-              </h1>
-              <span className="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/20 uppercase tracking-wide">
-                GPU Benchmark
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              High-fidelity WebGL GPU Instancing and tracker orientation
-              simulator.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 p-1 rounded-lg">
-          <button
-            onClick={() => setActiveTab("visualizer")}
-            className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all ${
-              activeTab === "visualizer"
-                ? "bg-slate-800 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Live Visualizer
-          </button>
-          <button
-            onClick={() => setActiveTab("physics")}
-            className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all ${
-              activeTab === "physics"
-                ? "bg-slate-800 text-white shadow-sm"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Performance & Analytics
-          </button>
+          <img
+            src="/logo/adani logo.png"
+            alt="Adani"
+            className="h-10 w-auto object-contain"
+          />
+
+          <h1 className="text-lg font-bold tracking-tight text-slate-100">
+            Adani Solar-Plant
+          </h1>
         </div>
       </header>
 
@@ -231,7 +211,7 @@ export default function App() {
         {/* LEFT COLUMN: CONTROL ROOM & CONFIGURATIONS */}
         <aside className="w-full lg:w-[400px] border-r border-slate-800 bg-slate-950/60 overflow-y-auto p-5 flex flex-col gap-5 select-none shrink-0 scrollbar-thin">
           {/* CARD 1: BENCHMARK MODE SELECTOR */}
-          <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-3">
+          {/* <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-emerald-400" />
@@ -284,7 +264,7 @@ export default function App() {
                 ? "GPU Instancing compiles geometries in VRAM. It scales to tens of thousands of panels in 1 single draw call."
                 : "Standard mode spawns a unique mesh for every sub-part of every panel. Causes draw call scaling spikes that drag down performance."}
             </p>
-          </section>
+          </section> */}
 
           {/* CARD 2: SCALE CONTROLS */}
           <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-4">
@@ -292,7 +272,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Maximize2 className="h-4 w-4 text-amber-400" />
                 <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Field Scale
+                  Field Area & Spacing
                 </h3>
               </div>
               <span className="font-mono text-xs font-bold bg-slate-950 px-2 py-0.5 border border-slate-800 rounded text-amber-400">
@@ -300,32 +280,86 @@ export default function App() {
               </span>
             </div>
 
-            {/* Panel count slider */}
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] text-slate-400 uppercase tracking-wide">
+                Grid Info
+              </span>
+              <span className="font-mono text-[11px] text-slate-300">
+                {config.rows} rows × {config.cols} columns
+              </span>
+            </div>
+
+            {/* Area Width (X) */}
             <div className="flex flex-col gap-1.5">
               <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Total Panels</span>
-                <span className="text-[10px] text-slate-500">
-                  {config.rows} x {config.cols} Grid
+                <span>Area Width (X)</span>
+                <span className="text-amber-400 font-mono font-bold">
+                  {config.areaWidth} m
                 </span>
               </div>
-              <input
-                type="range"
-                min="100"
-                max="25000"
-                step="100"
-                value={config.panelCount}
-                onChange={(e) =>
-                  handlePanelCountChange(parseInt(e.target.value))
-                }
-                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
-              />
-              <div className="flex justify-between text-[9px] text-slate-500 font-mono">
-                <span>100</span>
-                <span>5k</span>
-                <span>10k</span>
-                <span>15k</span>
-                <span>20k</span>
-                <span>25k</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="50"
+                  max="20000"
+                  step="10"
+                  value={config.areaWidth}
+                  onChange={(e) =>
+                    updateGridConfig({
+                      areaWidth: parseInt(e.target.value) || 50,
+                    })
+                  }
+                  className="flex-1 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                />
+                <input
+                  type="number"
+                  min="10"
+                  max="50000"
+                  value={config.areaWidth}
+                  onChange={(e) =>
+                    updateGridConfig({
+                      areaWidth: parseInt(e.target.value) || 10,
+                    })
+                  }
+                  className="w-16 bg-slate-950 text-slate-200 outline-none font-mono text-center text-xs py-1 rounded border border-slate-800"
+                />
+              </div>
+            </div>
+
+            {/* Area Length (Z) */}
+            <div className="flex flex-col gap-1.5">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Area Length (Z)</span>
+                <span className="text-amber-400 font-mono font-bold">
+                  {config.areaLength} m
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="50"
+                  max="25000"
+                  step="10"
+                  value={config.areaLength}
+                  onChange={(e) =>
+                    updateGridConfig({
+                      areaLength: parseInt(e.target.value) || 50,
+                    })
+                  }
+                  className="flex-1 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                />
+                <input
+                  type="number"
+                  min="10"
+                  max="50000"
+                  value={config.areaLength}
+                  onChange={(e) =>
+                    updateGridConfig({
+                      areaLength: parseInt(e.target.value) || 10,
+                    })
+                  }
+                  className="w-16 bg-slate-950 text-slate-200 outline-none font-mono text-center text-xs py-1 rounded border border-slate-800"
+                />
               </div>
             </div>
 
@@ -333,20 +367,19 @@ export default function App() {
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="flex flex-col gap-1">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wide">
-                  X Spacing (Row)
+                  X Spacing (Row Gap)
                 </span>
                 <div className="flex items-center justify-between bg-slate-950 px-2 py-1.5 rounded-lg border border-slate-800 text-xs">
                   <input
                     type="number"
                     step="0.1"
-                    min="2.4"
-                    max="6"
+                    min="0.5"
+                    max="20"
                     value={config.spacingX}
                     onChange={(e) =>
-                      setConfig((p) => ({
-                        ...p,
-                        spacingX: parseFloat(e.target.value) || 2.4,
-                      }))
+                      updateGridConfig({
+                        spacingX: parseFloat(e.target.value) || 0.5,
+                      })
                     }
                     className="w-12 bg-transparent text-slate-200 outline-none font-mono"
                   />
@@ -356,20 +389,19 @@ export default function App() {
 
               <div className="flex flex-col gap-1">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wide">
-                  Z Spacing (Col)
+                  Z Spacing (Col Gap)
                 </span>
                 <div className="flex items-center justify-between bg-slate-950 px-2 py-1.5 rounded-lg border border-slate-800 text-xs">
                   <input
                     type="number"
                     step="0.1"
-                    min="3"
-                    max="8"
+                    min="0.5"
+                    max="20"
                     value={config.spacingZ}
                     onChange={(e) =>
-                      setConfig((p) => ({
-                        ...p,
-                        spacingZ: parseFloat(e.target.value) || 4,
-                      }))
+                      updateGridConfig({
+                        spacingZ: parseFloat(e.target.value) || 0.5,
+                      })
                     }
                     className="w-12 bg-transparent text-slate-200 outline-none font-mono"
                   />
@@ -377,10 +409,22 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* High Panel Count Warning */}
+            {/* {config.panelCount > 30000 && (
+              <div className="bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl text-[10px] text-amber-400 flex items-start gap-1.5 leading-normal">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  High panel count ({config.panelCount.toLocaleString()}).
+                  Performance may degrade, especially in Standard (Slow)
+                  rendering mode.
+                </span>
+              </div>
+            )} */}
           </section>
 
           {/* CARD 3: TRACKING & SOLAR SIMULATOR */}
-          <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-4">
+          {/* <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sun
@@ -398,10 +442,10 @@ export default function App() {
                   .toString()
                   .padStart(2, "0")}
               </span>
-            </div>
+            </div> */}
 
-            {/* Time of Day */}
-            <div className="flex flex-col gap-1.5">
+          {/* Time of Day */}
+          {/* <div className="flex flex-col gap-1.5">
               <div className="flex justify-between text-[11px] text-slate-400">
                 <span>Time of Day (Sun Position)</span>
                 <span className="text-[10px] text-amber-500">
@@ -431,10 +475,10 @@ export default function App() {
                 <span>6pm</span>
                 <span>Midnight</span>
               </div>
-            </div>
+            </div> */}
 
-            {/* Auto Tracker Checkbox */}
-            <div className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 p-2.5 rounded-xl">
+          {/* Auto Tracker Checkbox */}
+          {/* <div className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 p-2.5 rounded-xl">
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-slate-300">
                   Astronomical Sun-Tracking
@@ -454,10 +498,10 @@ export default function App() {
                 />
                 <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 peer-checked:after:bg-slate-950"></div>
               </label>
-            </div>
+            </div> */}
 
-            {/* Manual Tilt Slider (only visible if AutoTrack is off) */}
-            <AnimatePresence>
+          {/* Manual Tilt Slider (only visible if AutoTrack is off) */}
+          {/* <AnimatePresence>
               {!config.autoTrack && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
@@ -493,10 +537,10 @@ export default function App() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </section>
+          </section> */}
 
           {/* CARD 4: FAULT SIMULATOR */}
-          <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-3">
+          {/* <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-rose-400" />
@@ -544,7 +588,7 @@ export default function App() {
               <strong className="text-rose-400">Coral Red</strong> inside the
               visualizer, indicating telemetry dropouts.
             </p>
-          </section>
+          </section> */}
 
           {/* CARD 5: GLB MODEL MANAGER (THE EXACT FEATURE REQUEST) */}
           <section className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex flex-col gap-3">
@@ -596,24 +640,6 @@ export default function App() {
             )}
 
             {/* Loaded model info */}
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col gap-1">
-              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">
-                Active Asset
-              </span>
-              <span className="text-xs font-mono font-bold text-slate-200 truncate">
-                {modelInfo.name}
-              </span>
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1 pt-1 border-t border-slate-900">
-                <span>Triangles / Copy:</span>
-                <span className="text-blue-400 font-bold">
-                  {modelInfo.triangleCount.toLocaleString()}
-                </span>
-              </div>
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                <span>Unique Meshes:</span>
-                <span>{modelInfo.meshCount} meshes</span>
-              </div>
-            </div>
 
             {/* Reset custom model */}
             {modelInfo.isCustom && (
@@ -666,155 +692,8 @@ export default function App() {
                 </div>
 
                 {/* REAL-TIME PERFORMANCE METRICS HUD (BENTO GRID) */}
-                <section className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  {/* Card 1: FPS Counter */}
-                  <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex flex-col gap-1 shadow-md relative overflow-hidden">
-                    <div className="flex justify-between items-center text-slate-400 text-[10px] uppercase font-bold tracking-wider">
-                      <span>Engine FPS</span>
-                      <Gauge className="h-3.5 w-3.5 text-emerald-400" />
-                    </div>
-                    <div className="flex items-baseline gap-1.5 mt-1">
-                      <span
-                        className={`text-2xl font-mono font-black ${
-                          stats.fps >= 45
-                            ? "text-emerald-400"
-                            : stats.fps >= 24
-                              ? "text-amber-400"
-                              : "text-rose-500 animate-pulse"
-                        }`}
-                      >
-                        {stats.fps}
-                      </span>
-                      <span className="text-xs text-slate-500 font-semibold">
-                        fps
-                      </span>
-                    </div>
-                    {/* Tiny gauge indicator */}
-                    <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden mt-1">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          stats.fps >= 45
-                            ? "bg-emerald-400"
-                            : stats.fps >= 24
-                              ? "bg-amber-400"
-                              : "bg-rose-500"
-                        }`}
-                        style={{ width: `${(stats.fps / 60) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Card 2: Draw Calls */}
-                  <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex flex-col gap-1 shadow-md">
-                    <div className="flex justify-between items-center text-slate-400 text-[10px] uppercase font-bold tracking-wider">
-                      <span>WebGL Draws</span>
-                      <Layers className="h-3.5 w-3.5 text-blue-400" />
-                    </div>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl font-mono font-black text-blue-400">
-                        {stats.drawCalls.toLocaleString()}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-500 truncate mt-1">
-                      {config.mode === "instanced"
-                        ? "Single GPU Instancing call"
-                        : "Linear overhead growth"}
-                    </span>
-                  </div>
-
-                  {/* Card 3: Total Triangles */}
-                  <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex flex-col gap-1 shadow-md">
-                    <div className="flex justify-between items-center text-slate-400 text-[10px] uppercase font-bold tracking-wider">
-                      <span>Polygons Drawn</span>
-                      <Activity className="h-3.5 w-3.5 text-purple-400" />
-                    </div>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl font-mono font-black text-purple-400">
-                        {stats.triangles >= 1000000
-                          ? `${(stats.triangles / 1000000).toFixed(2)}M`
-                          : stats.triangles.toLocaleString()}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-500 truncate mt-1">
-                      {(stats.triangles * 3).toLocaleString()} indices rendered
-                    </span>
-                  </div>
-
-                  {/* Card 4: Frame Time */}
-                  <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex flex-col gap-1 shadow-md">
-                    <div className="flex justify-between items-center text-slate-400 text-[10px] uppercase font-bold tracking-wider">
-                      <span>Render Latency</span>
-                      <Clock className="h-3.5 w-3.5 text-amber-400" />
-                    </div>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl font-mono font-black text-amber-400">
-                        {stats.frameTime}
-                      </span>
-                      <span className="text-xs text-slate-500 font-semibold">
-                        ms
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-500 truncate mt-1">
-                      Budget: 16.6ms for 60fps
-                    </span>
-                  </div>
-
-                  {/* Card 5: Power output simulation */}
-                  <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex flex-col gap-1 shadow-md col-span-2 md:col-span-1">
-                    <div className="flex justify-between items-center text-amber-400 text-[10px] uppercase font-bold tracking-wider">
-                      <span>Grid Output</span>
-                      <Zap className="h-3.5 w-3.5 fill-amber-500/20" />
-                    </div>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl font-mono font-black text-amber-400">
-                        {powerMetrics.currentOutput}
-                      </span>
-                      <span className="text-xs text-slate-500 font-semibold">
-                        MW
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-                      <span>Cap: {powerMetrics.maxCapacity} MW</span>
-                      <span className="font-semibold text-emerald-400">
-                        {powerMetrics.efficiency}% eff
-                      </span>
-                    </div>
-                  </div>
-                </section>
 
                 {/* ENVIRONMENTAL IMPACT MINIPANEL */}
-                <div className="bg-slate-900 border border-slate-800/60 p-4 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-200">
-                        Environmental SCADA Performance
-                      </h4>
-                      <p className="text-[11px] text-slate-400">
-                        Simulated carbon offset calculations based on actual
-                        real-time solar tracking efficiency.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 font-mono">
-                    <div className="flex flex-col">
-                      <span className="text-[9px] text-slate-500 uppercase tracking-wider">
-                        Projected Daily Yield
-                      </span>
-                      <span className="text-xs font-bold text-slate-200">
-                        {powerMetrics.dailyYield} MWh
-                      </span>
-                    </div>
-                    <div className="flex flex-col border-l border-slate-800 pl-4">
-                      <span className="text-[9px] text-slate-500 uppercase tracking-wider">
-                        Estimated Carbon Avoided
-                      </span>
-                      <span className="text-xs font-bold text-emerald-400">
-                        -{powerMetrics.co2Saved.toLocaleString()} kg/day
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </motion.div>
             ) : (
               <motion.div

@@ -150,7 +150,7 @@ export function useSolarModel() {
   useEffect(() => {
     loadProceduralModel();
     // Try to load default GLB if it exists in the public directory
-    loadModelFromUrl('/models/solar_panel.glb', 'solar_panel.glb', false);
+    loadModelFromUrl('/models/Solar_Panel_V1.1.glb', 'Solar_Panel_V1.1.glb', false);
   }, []);
 
   return {

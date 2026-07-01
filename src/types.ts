@@ -22,6 +22,8 @@ export interface SimulationConfig {
   panelColor: string; // hex
   anomalyRatio: number; // 0 to 0.1 (0% to 10% anomalies)
   selectedPreset: string;
+  areaWidth: number; // meters
+  areaLength: number; // meters
 }
 
 export interface BenchmarkResult {
